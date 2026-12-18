@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1440">>
+    <title>GEEK招新网页复刻</title>
+    <style>
+        html{
+            scroll-behavior: smooth;/* 平滑滚动 */
+        }
+        .navbar {
+            background-color: #FFB226;
+            border-radius: 18px;/* 超大圆角，做成胶囊长条效果 */
+            width:98%;
+            position:fixed;/* 固定在屏幕上，滚动页面一直留在顶部 */
+            top:0;/* 贴着浏览器最顶端 */         
+            z-index:999;/* 层级很高，不会被图片卡片盖住 */
+            box-sizing:border-box;/* 防止内边距撑宽超出屏幕*/
+            opacity: 0.9;
+        }
+        .nav-list {
+            display:flex;
+            /* 弹性布局，将list变成横排 */
+            justify-content:space-evenly;
+            /* 平均散开每一项 */
+            list-style:none;
+            /* 清除ul的小黑点 */
+            margin:0;
+            padding:0;
+            /* 清除默认外边距内边距 */
+            align-items:center;
+            /* 垂直居中对齐 */
+        }
+        .nav-item {
+            padding: 18px 12px;
+            border-radius:999px;  
+            position: relative;
+            /* 相对定位，子元素可以绝对定位 */
+        }
+        .nav-item a {
+            color:white;
+            text-decoration:none;
+            font-size:22px;
+        }
+        .nav-item:hover {
+            background-color: #FF9D60;
+        }
+        .nav-item a:hover {
+            color:#949493;
+        }
+        .nav-item-G a:hover {
+           color:white;
+
+        }
+        .nav-item-G a {
+            color:#949493;
+            text-decoration:none;
+            font-size:22px; 
+        }
+        .nav-item-G:hover {
+        background-color: #FF9D60;
+        }
+        .nav-item-G {
+          padding: 18px 12px;
+          border-radius:999px;  
+          position: relative;
+        }
+        .img-popup {
+            display:none;
+            position:absolute;
+            top:100%;
+            left:0;
+            background-color:white;
+            padding:12px;
+            border-radius:12px;
+            box-shadow:0 2px 8px #FF9D60;
+        }
+        .img-popup img {
+            width:180px;
+        }
+        .dropdown:hover .img-popup {
+            /* 鼠标悬浮在dropdown上，找到它里面.img-popup，把它显示出来。 */
+           display:block;
+        }
+        .img-warp {
+            position:relative;
+            width:100%;
+            height:100%;
+            margin-top:45px;
+        } 
+        .bg-img {
+            width:100%;
+            height:100%;
+        }
+        .geek-img {
+            position:absolute;
+            top:21%;
+            left:50%;
+            transform:translate(-50%,-50%);
+            width:400px;
+            z-index:10;
+            transform-origin: center;   /* 缩放中心，可改 top left 等 */
+            cursor: zoom-in;
+            transition: transform 0.4s ease;/* 0.4秒内完成缩放，ease 自然 */
+        }
+        .geek-img:hover{
+             transform: translate(-50%, -50%) scale(1.5);
+             /* 鼠标悬停时，图片放大1.5倍 */
+        }
+        .Introduction {
+            position:relative;
+            width:100%;/*和页面一样宽*/
+            margin-bottom:75px;         
+        } 
+        .title-img {
+           width:100%;
+           height:auto;/*高度跟着图片走，不变形*/
+           display: block; /* 去掉图片默认自带一点点缝隙 */
+        }   
+        .Introduction-title {
+            position:absolute;/* 这个文字：脱离正常排版，可以飘着放 */
+            color:#00008B;
+            margin: 0;
+            z-index:10;/* 层级：让文字在图片上面，不会被图片盖住 */
+            font-size:45px;/* 文字大小 */
+            font-weight:bold;/* 文字加粗 */
+            left:50%;/* 文字左边线放到容器横向一半位置 */
+            top:50%;/* 文字上边线放到容器纵向一半位置 */
+            transform:translate(-50%,-50%);/*把文字自己往左、往上挪自身一半，实现真正居中 */
+    
+        }
+        /* @keyframes imgShake {
+            0%, 100% { transform: translateX(0); }
+            20%      { transform: translateX(-20px); }
+            40%      { transform: translateX(20px); }
+            60%      { transform: translateX(-5px); }
+            80%      { transform: translateX(5px); }
+        } */
+
+        .img-左抖动:hover {
+           transform: rotate(-20deg);
+        }
+        .img-左抖动 {
+        transition: transform .4s ease;   /* 0.4秒内完成旋转，ease 自然 */
+        transform-origin: center;         /* 旋转中心，默认就是中心 */
+        }
+         .img-右抖动:hover {
+           transform: rotate(20deg);
+        }
+        .img-右抖动 {
+        transition: transform .4s ease;   /* 0.4秒内完成旋转，ease 自然 */
+        transform-origin: center;         /* 旋转中心，默认就是中心 */
+        }       
+
+        .Introduction-content-1,
+        .Introduction-content-2,
+        .Introduction-content-3,
+        .Introduction-content-4 {
+            display:flex;
+            border-radius: 24px;
+            padding:12px;
+            align-items:center;
+            box-shadow: 0 2px 8px #808080;
+            background-color: #FFFFFF;
+            border: 2px solid #808080;
+            
+        }
+        .Introduction-content-1-left,
+        .Introduction-content-2-right,
+        .Introduction-content-3-left,
+        .Introduction-content-4-right{
+            flex: 1;
+            min-width: 0;
+            /* 允许内容压缩，保持固定宽度 */
+        }
+        .Introduction-content-1-right,
+        .Introduction-content-2-left,
+        .Introduction-content-3-right,
+        .Introduction-content-4-left{
+            flex-shrink: 0;
+            /* 不压缩，保持固定宽度 */
+        }
+        .Introduction-content-1-right img,
+        .Introduction-content-2-left img,
+        .Introduction-content-3-right img,
+        .Introduction-content-4-left img {
+            width: 200px;
+        }
+
+        .en-text-1{
+            color:#6495ED;
+            font-weight:bold;
+        }
+        .en-text-2{
+            color:#EE82EE;
+            font-weight:bold;
+        }
+        .en-text-3{
+            color:#40E0D0;
+            font-weight:bold;
+        }
+        .en-text-4{
+            color:#FFB6C1;
+            font-weight:bold;
+        }
+        .card-1{
+            display:flex;
+            flex-direction:column;
+            max-width: 1200px;   /* 控制内容最大宽度，按需调小，比如900 */
+            margin: 0 auto;      /* 整体居中 */
+            padding: 0 150px;
+            gap:16px;
+            /* 项之间的间距 */
+        }
+        .card-2{
+            position:relative;
+            width:96%;/* 宽度占屏幕92%，不会贴边 */
+            margin:40px auto;/* 上下空40px，左右自动居中 */
+            padding:30px;/* 盒子内部留白，文字图标不贴边线 */
+            border: 3px solid #808080;
+            border-radius: 16px;
+            background-color: #FFFDF5;
+            overflow: visible;/* 允许东西跑到盒子外面！胶带要伸出去*/
+            max-width: 1000px;/* 最大不能超过1100px，大屏不会拉太宽 */
+            min-height: 450px; 
+            margin-top:75px;  
+        }
+        .tape-tl,
+        .tape-tr,
+        .tape-bl,
+        .tape-br{
+            position:absolute;
+            width:170px;
+            z-index:2;
+        }
+        /* 左上角 */
+        .tape-tl{
+            top: -14px;    /* 往上跑出去14px（负数=往外） */
+            left: -25px;   /* 往左跑出去14px */
+            transform: scaleX(-1);  /* 逆时针转40度，向左斜 */
+        }
+        /* 右上角 */
+        .tape-tr{
+            top: -14px;
+            right: -25px;  /* 从右边往外跑 */
+            transform:rotate(0deg);  /* 顺时针转40度，向右斜 */
+        }
+        /* 左下角 */
+        .tape-bl{
+            bottom: -14px; /* 从底边往外跑 */
+            left: -25px;
+            transform:rotate(-180deg);
+        }
+        /* 右下角 */
+        .tape-br{
+            bottom: -14px;
+            right: -25px;
+            transform: scaleY(-1);
+        }
+        .butterfly{
+            position: absolute;
+            bottom: 15px;  /* 底边向外一点 */
+            right: 25px;    /* 距离右边20px，不用跑出去 */
+            width: 150px;
+            z-index: 3;     /* 3比胶带的2更大 → 蝴蝶盖在胶带上面 */
+        }
+        
+        .three-content{
+            display: flex;              /* 让三个盒子横着排 */
+            justify-content: center;     /* 居中 */
+            gap: 80px;                  /* 三个之间的距离 */
+            margin-top: 24px;
+            align-items: flex-start;
+            /*  */
+        }
+        .About-Us-content{
+            width: 12%;                 /* 三个均分宽度 */
+            border: 4px solid #800080; /* 紫色边框 */
+            border-radius: 18px;        /* 圆角 */
+            padding: 20px 16px;
+            text-align: center;
+            background: #FFFDF5;
+            min-height: 460px;
+            display: flex;
+            flex-direction: column;
+            min-height: 260px;
+            transition: transform 0.4s ease;
+        }
+        .About-Us-content:hover{
+             transform: scale(1.1);
+             /* 鼠标悬停时，图片放大1.5倍 */
+        }       
+        .About-Us-content-middle{
+            min-height: 460px;
+            width: 12%;                 /* 三个均分宽度 */
+            border: 4px solid #800080; /* 紫色边框 */
+            border-radius: 18px;        /* 圆角 */
+            padding: 20px 16px;
+            text-align: center;
+            background: #FFFDF5;
+            min-height: 360px;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.4s ease;
+        }
+        .About-Us-content-middle:hover{
+          transform: scale(1.1);
+             /* 鼠标悬停时，图片放大1.5倍 */
+        }
+
+        .About-Us-title{
+            margin: 6px 0 12px;
+            font-size: 42px;
+            color: #808080;
+            text-align: center;          
+        }
+        .About-Us-content p{
+            font-size: 14px;
+            line-height: 1.6;
+            color: #1C1C16;
+            text-align: left;
+        }
+        .content-icon{
+            width: 80px auto;
+            margin-bottom: 10px ;
+        }
+/* =========================================================
+    More Questions（手风琴问答）
+   ========================================================= */
+        .qa {
+        position: relative;
+        width: 89.5vw;                    /* 参考图实测：蓝卡占屏宽 89.5% */
+        max-width: 1720px;
+        aspect-ratio: 1692 / 1210;
+        margin: 6vw auto 7vw;
+        padding: .45vw;
+        background: #fff;
+        border: .55vw solid #7EB3EE;      /* 外面那一圈蓝色描边 */
+        border-radius: 16px;
+        box-shadow: 0 10px 26px rgba(0, 0, 0, .07);
+         }
+
+         /* 背景图 */
+        .qa-bg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        z-index: 0;
+        pointer-events: none; 
+        }
+
+        .qa-content {
+        position: relative;
+        z-index: 3;/* 背景图的3更大 → 内容盖在胶带上面 */
+        height: 100%;
+        padding-top: 1.5vw;
+        }
+
+        .qa-title {
+       margin: 0 0 2vw;
+       text-align: center;
+       font-size: 3.5vw;
+       font-weight: 500;
+       color: #000;
+       letter-spacing: 1px;
+        }
+
+        .qa-list {
+       width: 68%;
+       margin: 0 0 0 26%;                /* 参考图：问题从卡片 26% 处开始 */
+        }
+
+        .qa-item { margin-bottom: .45vw; }
+
+        .qa-q {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: .4vw;
+        width: 100%;
+        padding: 1.15vw .9vw;
+        border: none;
+        border-radius: 10px;
+        background: transparent;
+        font-family: inherit;
+        font-size: 1.52vw;
+        line-height: 1.6;
+        color: #000;
+        text-align: left;
+        cursor: pointer;
+        transition: background-color .25s ease, color .25s ease, padding-left .25s ease;
+        }
+
+/* 打开时出现的小圆点 */
+        .qa-q::before {
+        content: "•";
+        font-size: 1.6vw;
+        line-height: 1;
+        opacity: 0;
+        transform: translateX(-6px);
+        transition: opacity .25s ease, transform .25s ease;
+        }
+
+        .qa-item.open .qa-q::before {
+         opacity: 1;
+         transform: translateX(0);
+        }
+
+        .qa-q:hover {
+         background: rgba(255, 255, 255, .45);
+         color: #0a2a6b;
+        }
+
+        .qa-item.open .qa-q {
+        color: #08214f;
+        font-weight: 600;
+}
+
+       /* 答案区：高度过渡，点开是“下拉展开”的感觉 */
+        .qa-a {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height .42s cubic-bezier(.25, .8, .3, 1);
+        }
+
+        .qa-a p {   
+         margin: .15vw 0 1vw 1.4vw;
+         padding: 1.1vw 1.5vw;
+         border-radius: 12px;
+         background: rgba(255, 255, 255, .55);
+         font-size: 1.25vw;
+         line-height: 1.85;
+         color: #10233d;
+         transition: background-color .25s ease, transform .25s ease;
+        }
+
+        .qa-a p:hover {
+         background: #ffffff;
+         transform: translateX(4px);
+        }
+
+    /* =========================================================
+    Contact Us
+   ========================================================= */
+        .contact {
+        position: relative;                       /* 参考图实测：青绿框占屏宽 85.4% */
+        margin: 7vw auto 9vw;
+        padding: 4.2vw 19% 4.4vw 20.5%;
+        background: #ffffff;
+        border: 6px solid #008B8B;
+        position:relative;
+        width:96%;/* 宽度占屏幕92%，不会贴边 */
+        margin:40px auto;/* 上下空40px，左右自动居中 */
+        padding:30px;/* 盒子内部留白，文字图标不贴边线 */
+            
+        border-radius: 16px;
+        overflow: visible;/* 允许东西跑到盒子外面！胶带要伸出去*/
+        max-width: 1000px;/* 最大不能超过1100px，大屏不会拉太宽 */
+        min-height: 450px;
+        text-align: center;
+        margin-top:100px;
+        }
+
+        .contact h2 {
+        margin: 0 0 2.6vw;
+        text-align: center;
+        font-size: 3.3vw;
+        font-weight: 500;
+        color: #2E4F46;
+        letter-spacing: 1px;
+        }
+
+        .contact-list { 
+        width: 45vw;        
+        margin: 0 auto;
+        padding: 0;
+        list-style: none;
+        }
+
+        .contact-list li {
+         position: relative;
+         margin: 1.3vw 0;
+         padding-left: 1.2vw;
+         font-size: 1.72vw;
+         line-height: 1.9;
+         color: #111;    
+         text-align: left;
+        }
+
+        .contact-list li::before {
+          content: "•";
+          position: absolute;
+          left: 0;
+          top: 0;
+          text-align: center;
+          font-weight: bold;
+
+        }
+
+        .contact-ps {               
+         margin: 1.6vw auto 6vw;
+         font-size: 1.22vw;
+         line-height: 1.9;
+         color: #9a9a9a;
+         text-align: left;
+         width:45vw;
+         box-sizing: border-box;
+        }
+       /* 按钮外层 */
+       .contact-btns {
+        display: flex;
+        justify-content: center;
+        gap: 2.6vw;
+        flex-wrap: wrap;/*窗口窄了自动换行*/
+        margin-bottom: 6vw;
+       }
+
+      /* 单个按钮的基础样式 */
+       .btn {
+         position: relative;
+         display: inline-flex;/* 按钮内部用弹性布局，图标和文字横排 */
+         align-items: center;
+         gap: .6vw;/* 图标和文字间距 */
+         padding: 1vw 2.2vw;
+         border: none; /* 去掉默认边框 */
+         border-radius: 20px; /* 圆角 */
+         background: #0b8f2c;
+         color: #fff;
+         font-family: inherit;/* 继承父元素字体 */
+         font-size: 1.32vw; /* 字号随屏幕宽度缩放 */
+         text-decoration: none; /* 去掉 <a> 默认下划线 */
+         cursor: pointer; /* 鼠标移上去变小手 */
+         box-shadow: .35vw .35vw 0 rgba(0, 0, 0, .18); /* 右下偏移的硬阴影，做出立体感 */
+         transition: transform .22s ease, box-shadow .22s ease, background-color .22s ease;
+       /*动画过渡 */
+        }
+
+        .btn:hover {
+          background: #0aa235;
+          transform: translate(2px, 2px);/* 按钮往右下移 2px */
+          box-shadow: .18vw .18vw 0 rgba(0, 0, 0, .18);/* 阴影变小 */
+        }
+
+        .btn:active {
+         transform: translate(6px, 6px);
+         box-shadow: 0 0 0 rgba(0, 0, 0, .18);
+        }
+
+
+
+        .btn .tip::after {
+         content: "";
+         position: absolute;
+         top: 100%; left: 50%;
+         width: 8px; height: 8px;
+         background: rgba(0, 0, 0, .82);
+         transform: translate(-50%, -4px) rotate(45deg);
+        }
+
+        .btn:hover .tip { opacity: 1; transform: translate(-50%, 0); }
+
+/* 手绘装饰（用定位方式贴在框上） */
+        .deco {
+        position: absolute;
+        pointer-events: none;
+        z-index: 2;
+        }
+
+        .deco-tree-left {           /* 左上枯叶 + 蚱蜢：压在框的左外边 */
+         top: -4vw;
+         left: 0vw;
+         width: 16vw;
+        }
+
+        .deco-tree-right {          /* 右侧竖条枯叶：压在框的右外边 */
+        top: -1vw;
+        right: -3.6vw;
+        width: 14.5vw;
+        }
+
+        .deco-ladybug {             /* 左下瓢虫：轻微左右爬动 */
+        bottom: -1.5vw;
+        left: -1.7vw;
+        width: 5vw;
+        animation: ladybugCrawl 6s ease-in-out infinite;
+        cursor: pointer;
+        pointer-events: auto;
+        transform-origin: 50% 100%;
+        }
+
+        .deco-ladybug:hover { animation-duration: 1.2s; }
+
+        .deco-chameleon {           
+        bottom: -3vw;
+        right: 8vw;
+        width: 420px;
+        animation: chameleonBob 4.5s ease-in-out infinite;
+        transform-origin: 70% 90%;
+        }
+        .deco-leaf-title {          /* 标题左侧小叶子 */
+        top: 3.1vw;
+        left: 28%;
+        width: 4.6vw;
+        animation: leafSwing 5s ease-in-out infinite;
+        transform-origin: 80% 100%;
+        }
+        .to-top {
+        position: fixed;
+        right: 20px;
+        bottom: 80px;
+        width: 46px;
+        height: 46px;
+        display: flex;              /* ← a 标签要让它能撑宽高、居中箭头 */
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: #E1F5FF;
+        color: #fff;
+        font-size: 22px;
+        text-decoration: none;      /* ← 去掉 a 默认下划线 */
+        box-shadow: 0 4px 12px rgba(0, 0, 0, .18);
+        z-index: 1000;
+        transition: background-color .25s ease;
+        }
+
+       .to-top:hover {
+      background: #8DC6FF;
+       }
+
+       .footer {
+      text-align: center;        /* 文字水平居中 */
+      padding: 24px 16px 32px;   /* 上下留点空，别贴边 */
+      margin-top: 40px;          /* 和上面内容拉开距离 */
+      color: #666;               /* 灰一点，不抢眼 */
+      font-size: 12px;           /* 整体变小，默认一般 16px */
+      line-height: 1.8;          /* 两行之间舒服点 */
+       }
+
+      .footer p {
+     margin: 0;                 /* 去掉 p 默认上下边距，避免行距过大 */
+      }
+
+      .footer .slogan {
+  font-size: 13px;           /* slogan 可以比版权行稍大一点 */
+  color: #888;
+  margin-bottom: 4px;
+      }
+    </style>
+</head>
+<body>
+  <div id="top"></div>
+
+    <!-- 导航栏 -->
+  <nav class="navbar">
+    <u1 class="nav-list">
+        <li class="nav-item dropdown">  <!--dropdown标记这一项有下拉图片-->
+            <a href="#intro">Introduction v </a> <!--a超链接，#代表暂时不跳转 -->
+            <div class="img-popup">
+                <img src="https://picgocloud.com/m/c4yc7wtq/dc8e3f1e-4df5-4c27-b241-6fe8b82ede35.jpg" alt="2023年geek招新二维码">
+            </div>
+            <!-- div盒子，用来包裹下拉的图片弹窗 -->
+        </li> 
+        <li class="nav-item">
+            <a href="#About-Us">About US 👤</a>
+        </li>   
+        <li class="nav-item-G ">
+            <a href="https://campus.new-thread.com/" target="_blank" rel="noopener">NewThread 🏠</a>
+        </li>
+        <li class="nav-item">
+            <a href="#contact">Contact US 📞</a>
+        </li>
+        <li class="nav-item">
+            <a href="#qa">Q&A 🗨️</a>
+        </li>
+    </u1>
+  </nav>
+<!-- workhome -->
+  <div class="img-warp">
+    <img class="bg-img" src="https://picgocloud.com/m/c4yc7wtq/bf5328e3-8a5f-4bc3-8da0-5a05e93fc5bb.png" alt="geek办公图">
+    <img class="geek-img" src="https://picgocloud.com/m/c4yc7wtq/2d50e089-9ee4-4081-beb2-10e1adf913e5.png" alt="GEEK">
+  </div>
+<!-- ===================== Introduction ===================== -->
+  <div class="Introduction" id="intro">
+    <h2 class="Introduction-title">Introduction v</h2>
+    <img class="title-img" src="https://picgocloud.com/m/c4yc7wtq/db959bed-af61-48c4-a806-a4b063f574ab.png" alt="Introduction的标题图片">
+  </div>  
+
+
+<div class="card-1">
+  <div class="Introduction-content-1">
+    <div class="Introduction-content-1-left">
+        <h3>开发程序猿</h3>
+        <p class="en-text-1">“Stay Hungry, Stay Foolish”</p>
+        <p>前端：前端开发是创建Web或app视觉界面呈现给用户的过程通过HTML，CSS及JavaScript以及衍生出来的各种技术、框架、解决方案，实现互联网产品的用户界面交互。</p>
+        <p>后端：通常也称服务器端开发。不对用户显示,负责处理前端的请求，进行逻辑处理和数据交互。 客户端: 移动应用开发是为了小型、无线计算设备编写软件的流程和程序的集合，例如智能手机或平板电脑。</p>
+    </div>
+    <div class="Introduction-content-1-right">
+        <img class="img-左抖动" src="https://picgocloud.com/m/c4yc7wtq/b251ecff-d89e-4bf5-a3f5-efb92de0bed2.png" alt="程序猿">
+    </div>
+  </div>
+
+  <div class="Introduction-content-2">
+    <div class="Introduction-content-2-left">
+       <img class="img-右抖动" src="https://picgocloud.com/m/c4yc7wtq/aff2f477-0ba1-4e6e-b514-b2dfe4d259de.png" alt="产品经理">
+    </div>
+    <div class="Introduction-content-2-right">
+        <h3>产品经理</h3>
+        <p class="en-text-2">"好的软件的特征是,明明没用过，但总觉得用过似的。"</p>
+        <p>PM是针对某一项或是某一类的产品进行规划和管理的人员。 PM需要拥有缜密的产品逻辑思维，研究用户心理，负责产品的整个生命周期。 
+        PM参与产品的UI和交互设计，为设计和开发确定产品原型，能够将产品变得有个性,操作变得舒适简单、自由。
+        PM需要一定的文档能力和沟通能力，能够在团队合作的过程中跟各个角色进行有效沟通。</p>
+    </div>
+  </div> 
+
+  <div class="Introduction-content-3">
+    <div class="Introduction-content-3-left">
+        <h3>游戏开发</h3>
+        <p class="en-text-3">"TECH OTAKUS SAVE THE WORLD"</p> 
+        <p>对游戏开发的热爱和追求，使我们相聚于此。 涉及计算机图形学的学习，我们使用物理模拟引擎Unity开发我们所追求的世界，一个故事，一个角色，在我们的世界里改变现实，创造新的可能，我们参与，我们改变，我们创造...</p>
+    </div>
+    <div class="Introduction-content-3-right">
+       <img class="img-左抖动" src="https://picgocloud.com/m/c4yc7wtq/c4182630-10cd-4b3e-b503-ece486ba831f.png" alt="游戏开发" >
+    </div>
+
+  </div>  
+  <div class="Introduction-content-4">
+    <div class="Introduction-content-4-left">
+        <img class="img-右抖动" src="https://picgocloud.com/m/c4yc7wtq/4d748a20-abc6-4945-b00a-80efb5444d43.png" alt="安全">
+    </div>
+    <div class="Introduction-content-4-right">
+        <h3>安全</h3>
+        <p class="en-text-4">"路漫漫其修远兮，非大毅力者不能"</p>
+        <p>我们主要学习Web安全和二进制安全。在Web安全中我们将学习和实践Web漏洞挖掘技术，也将探索和讨论Web安全实践的方法。
+           在二进制安全中我们专注于分析和防御与计算机程序、系统相关的威胁，同时实践漏洞分析和修补。耐心和钻研缺一不可。</p>
+    </div>
+  </div>    
+</div>
+<!-- ===================== About Us ===================== -->
+<div class="card-2">
+    <!-- 四周胶带 -->
+    <img class="tape-tl" src="https://picgocloud.com/m/c4yc7wtq/40f80ed7-dad2-4a09-a89f-68c0df4f2508.png" alt="胶带">
+    <img class="tape-tr" src="https://picgocloud.com/m/c4yc7wtq/40f80ed7-dad2-4a09-a89f-68c0df4f2508.png" alt="胶带">
+    <img class="tape-bl" src="https://picgocloud.com/m/c4yc7wtq/40f80ed7-dad2-4a09-a89f-68c0df4f2508.png" alt="胶带">
+    <img class="tape-br" src="https://picgocloud.com/m/c4yc7wtq/40f80ed7-dad2-4a09-a89f-68c0df4f2508.png" alt="胶带">
+
+    <img class="butterfly" src="https://picgocloud.com/m/c4yc7wtq/db955322-d0cf-4165-aea8-633d1798216a.png" alt="蝴蝶">
+
+    <h2 class="About-Us-title" id="About-Us">About Us👤</h2>
+
+    <div class="three-content"> 
+
+      <div class="About-Us-content">
+          <img src="https://picgocloud.com/m/c4yc7wtq/c4b77254-11ad-4203-9a16-61f51047d8de.png" alt="speech"class="content-icon">
+          <p>每周我们会举行一次技术例会，用来汇报我们的学习内容，供成员之间交流学习。</p>
+      </div>
+      <div class="About-Us-content-middle">
+          <img src="https://picgocloud.com/m/c4yc7wtq/24ea00ab-6777-4714-a972-3c1e3eb83e98.png" alt="Diversity"class="content-icon">
+          <p>多元化是我们的特色。在这里，你可以拥有多种方向选择，前后端、安全、AI、产品/设计、游戏等。</p>
+      </div>
+      <div class="About-Us-content">
+          <img src="https://picgocloud.com/m/c4yc7wtq/7c49851b-cfe5-4306-9543-b78ae2c8a1ee.png" alt="30+h" class="content-icon">
+          <p>耐心、毅力是我们必备的品质，每周我们会至少花30小时在实验室中。以保证技术的精进。</p>
+      </div>
+
+    </div>
+</div>
+<!-- ===================== Contact Us ===================== -->
+<section class="contact" id="contact">
+
+  <!-- 手绘装饰 -->
+  <img class="deco deco-tree-left" src="https://picgocloud.com/m/c4yc7wtq/e3ffb15c-1a30-4357-bc4d-da7b37a554dd.png" alt="左边树">
+  <img class="deco deco-tree-right" src="https://picgocloud.com/m/c4yc7wtq/a80117b1-9963-412d-aa14-f44ab9fd683f.png" alt="右边树">
+  <img class="deco deco-leaf-title" src="https://picgocloud.com/m/c4yc7wtq/4fb02d6c-57c9-467e-a076-26145ec4372b.png" alt="标题旁边的树叶">
+  <img class="deco deco-ladybug" src="https://picgocloud.com/m/c4yc7wtq/d42599c7-2959-4373-bfb8-cef49b259916.png" alt="瓢虫">
+  <img class="deco deco-chameleon" src="https://picgocloud.com/m/c4yc7wtq/ec161fe0-5a15-495e-ab6c-d5214b8d797e.png" alt="变色龙">
+
+  <h2 class="reveal reveal-zoom">Contact Us 📞</h2>
+
+  <ul class="contact-list">
+    <li class="reveal reveal-left">热爱计算机，具有 geek 精神，喜欢 DIY，动手能力较强</li>
+    <li class="reveal reveal-left" style="--d:.08s">有编程/算法/硬件基础为佳（有作品可附上）</li>
+    <li class="reveal reveal-left" style="--d:.16s">有足够的空余时间，热爱思考，对事物有自己的见解</li>
+  </ul>
+
+  <p class="contact-ps reveal">
+    ps:非新思路统招只有通过发送邮件自我介绍后，收到邮件回执后才会被允许进群，在读学生，都可邮件到
+    newthread_geek@outlook.com 报名加入。（信中需备注个人基本信息以及意向方向，此招新活动为长期招新）
+  </p>
+
+  <div class="contact-btns reveal">
+    <a class="btn" href="https://jq.qq.com/" target="_blank" rel="noopener">QQ-Group 👥</a>
+
+    <button class="btn" type="button" id="mailBtn" data-email="newthread_geek@outlook.com">
+      E-mail ✉
+    </button>
+
+    <a class="btn" href="https://github.com/ntgeek-team" target="_blank" rel="noopener">Github🐱</a>
+  </div>
+</section>
+
+<!-- ===================== More Questions（问答） ===================== -->
+<section class="qa" id="qa">
+
+    <img class="qa-bg" src="https://picgocloud.com/m/c4yc7wtq/870c2359-890b-42e7-a5e6-b9db08c0ded9.png" alt="" aria-hidden="true"> 
+   
+    <div class="qa-content">
+      
+      <h2 class="qa-title reveal reveal-zoom">More Questions 💬</h2>
+
+    <div class="qa-list" id="qaList">
+
+      <div class="qa-item reveal" style="--d:.02s">
+        <button class="qa-q" type="button">1.什么是 Geek(极客)？Geek 精神又是什么？</button>
+        <div class="qa-a"><p>拥有好奇之心，改变之力，爱钻研，能折腾。</p></div>
+      </div>
+
+      <div class="qa-item reveal" style="--d:.06s">
+        <button class="qa-q" type="button">2.招新是安排在什么时间？</button>
+        <div class="qa-a"><p>按照惯例，正式招新时间是在 9 月下旬~10 月上旬，不过今年会有一些改动，笔试地点一般在 9 号教学楼。如果想要了解我们，可以加入我们的 QQ 群，招新具体的安排/变动会在招新群通知。</p></div>
+      </div>
+
+      <div class="qa-item reveal" style="--d:.10s">
+        <button class="qa-q" type="button">3.我们有考核吗？考核流程是怎样的呀？</button>
+        <div class="qa-a"><p>嗯...我们一共有一轮笔试和两轮面试。权衡技术、经验和学习能力，第一轮是一些视野性的题目，淘汰率并不高。第二轮单独面试，根据你的笔试提出技术相关的问题、兴趣爱好、个人看法。最后一轮群面，首先问及时间分配上的问题，其次也会向你提出各种奇怪的问题。这一轮中许多题目其实并不难，也无标准答案，重在考察同学们在压力下的逻辑思维。全部通过成为预备成员啦。</p></div>
+      </div>
+
+      <div class="qa-item reveal" style="--d:.14s">
+        <button class="qa-q" type="button">4.考核是怎样的形式？</button>
+        <div class="qa-a"><p>在考核期间每人会拥有一位"长者"带你入门，学习技术与知识，交流经验与想法。完成每周的新人任务后再进行一次考核筛选后就可以成为 Geek 组正式成员啦！在考核期必须满足每周 30 个小时在实验室哦，所以考核期也不可以懈怠哦！</p></div>
+      </div>
+
+      <div class="qa-item reveal" style="--d:.18s">
+        <button class="qa-q" type="button">5.进入 Geek 组之后都有什么福利呢？</button>
+        <div class="qa-a"><p>一对一的新人指引，每一个成员都有会一个 mentor，带你初入门槛，与你一同成长，组内管理较宽松，在尊重其他人的前提下可以尽情发挥自己的个性。打破平淡，与同样疯狂的人把疯狂的 idea 实现，磨砺耐性、培养思维、成就梦想。Lab 设备/网络资源充足，闲暇之余也有组织活动。更有许多的故事等你来听~</p></div>
+      </div>
+
+      <div class="qa-item reveal" style="--d:.22s">
+        <button class="qa-q" type="button">6.进入团队会影响我的日常学习吗？</button>
+        <div class="qa-a"><p>你要知道大学是一个可以自由安排自己学习生活的地方。如果你想在上课之余充实自己、激励自己，最好的方法就是和比自己更优秀的人在一起。团队不缺优秀的人，而我们也期待同样优秀的你，让我们一起前进！小组里也有不少保研、考研的前辈们，大部分都能找到一个平衡点，而且团队的经历对你日后读研、工作都大有裨益。</p></div>
+      </div>
+
+      <div class="qa-item reveal" style="--d:.26s">
+        <button class="qa-q" type="button">7.老师以及学长学姐们的期望是什么？</button>
+        <div class="qa-a"><p>我们希望你有很强的自学能力，同时关注新事物、新技术，喜欢挑战，逻辑性强，善于和各种文化的人合作。"每个人都可以做自己想做的事情，每个人的方向不一样。如果你想做产品或有不错的 idea，那么就可以找志同道合的人一起合作。"</p></div>
+      </div>
+
+    </div>
+    </div>
+  
+</section>
+
+<!-- ===================== 页脚 ===================== -->
+<footer class="footer">
+  <p class="slogan">[pretending this is true 🖱]</p>
+  <p>Copyright©2002-2022 itaweya.github.io All Right Reserved 备案号：一个页面怎么那么多代码！</p>
+</footer>
+
+<!-- 回到顶部按钮 -->
+<button class="to-top" id="toTop" type="button" aria-label="回到顶部" >🚀</button>
+
+<script>
+// /* =========================================================
+//    1. 导航栏：滚动后收缩贴顶
+//    ========================================================= */
+// const navbar = document.getElementById('navbar');
+// const toTop = document.getElementById('toTop');
+
+// function onScroll() {
+//   const y = window.scrollY;
+//   navbar.classList.toggle('scrolled', y > 30);
+//   toTop.classList.toggle('show', y > 500);
+// }
+// window.addEventListener('scroll', onScroll, { passive: true });
+// onScroll();
+
+// toTop.addEventListener('click', () => {
+//   window.scrollTo({ top: 0, behavior: 'smooth' });
+// });
+
+// /* =========================================================
+//    2. 滚动进场动画（IntersectionObserver）
+//    ========================================================= */
+// const io = new IntersectionObserver((entries) => {
+//   entries.forEach((entry) => {
+//     if (entry.isIntersecting) {
+//       entry.target.classList.add('is-in');
+//       io.unobserve(entry.target);
+//     }
+//   });
+// }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+
+// document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+/* =========================================================
+   3. 问答手风琴：点开下拉答案，再点收起
+   ========================================================= */
+    document.querySelectorAll('.qa-item').forEach(item => {
+      const q = item.querySelector('.qa-q');
+      const a = item.querySelector('.qa-a');
+
+      q.addEventListener('click', () => {
+        const isOpen = item.classList.contains('open');
+
+        document.querySelectorAll('.qa-item.open').forEach(o => {
+          o.classList.remove('open');
+          const oa = o.querySelector('.qa-a');
+          if (oa) oa.style.maxHeight = '0px';
+        });
+
+        if (!isOpen) {
+          item.classList.add('open');
+          a.style.maxHeight = a.scrollHeight + 'px';
+        }
+      });
+    });
+    const emailBtn = document.getElementById('mailBtn');
+
+    emailBtn.addEventListener('click', function () {
+      const email = emailBtn.dataset.email || 'newthread_geek@outlook.com';
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(email).then(function () {
+          alert('Geek的邮箱已经复制到剪贴板了！♡(˃͈ દ ˂͈ ༶ )');
+        }).catch(function () {
+          alert('复制失败，邮箱是：' + email);
+        });
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = email;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          alert('Geek的邮箱已经复制到剪贴板了！♡(˃͈ દ ˂͈ ༶ )');
+        } catch (e) {
+          alert('复制失败，邮箱是：' + email);
+        }
+        document.body.removeChild(ta);
+      }
+    });
+    const toTopBtn = document.getElementById('toTop');
+
+    toTopBtn.addEventListener('click', function (e) {
+      e.preventDefault();                              // 阻止 a 标签默认锚点跳转
+      window.scrollTo({ top: 0, behavior: 'smooth' }); // 平滑回顶
+    });
+</script>
+</body>
+</html>
+     
